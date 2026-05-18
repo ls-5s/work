@@ -8,7 +8,8 @@
         UnoCSS 测试页
       </h1>
       <p class="mt-4 max-w-720px text-base leading-8 text-slate-600">
-        这个页面留给你自己写 UnoCSS。可以直接改
+        这个页面留给你自己写 UnoCSS。可以参考
+        <span class="prose-code">md/Unocss1.md</span>，然后直接改
         <span class="prose-code">src/pages/TestPage.vue</span>。
       </p>
     </section>
@@ -19,11 +20,11 @@
           练习清单
         </h2>
         <ol class="mt-4 grid gap-3 text-sm leading-6 text-slate-700">
-          <li>1. 写一个按钮组件样式</li>
-          <li>2. 写一个响应式卡片网格</li>
-          <li>3. 写 hover / focus 状态</li>
-          <li>4. 尝试 Attributify 写法</li>
-          <li>5. 尝试 shortcuts：demo-panel、action-btn</li>
+          <li>1. 写 3 个不同宽高的色块</li>
+          <li>2. 用 margin / padding 做间距</li>
+          <li>3. 写 border、rounded、shadow</li>
+          <li>4. 写 text、font、leading</li>
+          <li>5. 写背景色、透明度和渐变</li>
         </ol>
       </aside>
 
@@ -42,7 +43,7 @@
               示例卡片
             </h3>
             <p class="mt-2 text-sm leading-6 text-slate-600">
-              试着修改这里的 class，观察页面变化。
+              试着修改这里的宽高、边距、边框、文字和颜色 class。
             </p>
             <button class="action-btn mt-4" type="button">
               按钮

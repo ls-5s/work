@@ -1,364 +1,361 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-
-type Level = '入门' | '进阶' | '高级'
-type Tone = 'emerald' | 'amber' | 'rose'
-type Radius = 'rounded-0' | 'rounded-2' | 'rounded-4' | 'rounded-full'
-type Shadow = 'shadow-none' | 'shadow-sm' | 'shadow-md' | 'shadow-xl'
-
-type Lesson = {
-  level: Level
+type Topic = {
   title: string
-  summary: string
-  focus: string
-  className: string
-  config?: string
+  description: string
+  classes: string[]
 }
 
-const toneOptions = ['emerald', 'amber', 'rose'] as const
-const filterOptions = ['全部', '入门', '进阶', '高级'] as const
-const radiusOptions: Radius[] = ['rounded-0', 'rounded-2', 'rounded-4', 'rounded-full']
-const shadowOptions: Shadow[] = ['shadow-none', 'shadow-sm', 'shadow-md', 'shadow-xl']
-
-const selectedTone = ref<Tone>('emerald')
-const selectedRadius = ref<Radius>('rounded-2')
-const selectedShadow = ref<Shadow>('shadow-md')
-const padding = ref(5)
-const activeLevel = ref<Level | '全部'>('全部')
-
-const lessons: Lesson[] = [
+const topics: Topic[] = [
   {
-    level: '入门',
-    title: '1. 原子类：先理解“一类一职责”',
-    summary: 'UnoCSS 默认按需生成 CSS，你写了什么 class，它才生成什么 CSS。',
-    focus: '从布局、间距、颜色、字体开始练习。',
-    className: 'flex items-center gap-3 rounded-2 border border-slate-200 bg-white p-5 text-slate-700',
+    title: '宽高',
+    description: 'w-*、h-*、size-*、min/max、百分比和任意值。',
+    classes: ['w-20', 'h-20', 'w-[80px]', 'w-1/2', 'w-full', 'h-dvh', 'size-20'],
   },
   {
-    level: '入门',
-    title: '2. 任意值：不用等配置也能写精确尺寸',
-    summary: '像 max-w-1120px、grid-cols-[1fr_320px] 这类写法适合页面级布局。',
-    focus: '看到方括号时，优先理解它是“临时精确值”。',
-    className: 'max-w-1120px grid-cols-[1fr_320px] text-[15px] leading-[1.75]',
+    title: '边距',
+    description: 'margin、padding、mx-auto、space-* 和 gap-*。',
+    classes: ['mt-*', 'mx-auto', 'px-10', 'py-5', 'space-x-4', 'gap-4'],
   },
   {
-    level: '入门',
-    title: '3. 响应式和状态变体',
-    summary: 'sm:、md:、hover:、focus-visible: 都是 variant，写在工具类前面。',
-    focus: '从移动端默认样式开始，再逐级增强。',
-    className: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 hover:-translate-y-1 focus-visible:ring-2',
+    title: '边框',
+    description: '线宽、颜色、方向、线型和圆角。',
+    classes: ['border', 'border-2', 'border-sky-500', 'border-b', 'border-dashed', 'rounded-full'],
   },
   {
-    level: '进阶',
-    title: '4. Attributify：把 class 拆成语义属性',
-    summary: '启用 presetAttributify 后，可以写 flex="~ items-center gap-3"、text="sm slate-600"。',
-    focus: '适合 class 很长、但团队接受这种模板风格的场景。',
-    className: '<div flex="~ items-center gap-3" text="sm slate-600" />',
-    config: 'presetAttributify()',
+    title: '文本',
+    description: '字号、对齐、字重、斜体、行高和省略。',
+    classes: ['text-sm', 'text-center', 'italic', 'font-bold', 'leading-6', 'truncate'],
   },
   {
-    level: '进阶',
-    title: '5. Variant Group：减少重复前缀',
-    summary: 'hover:(-translate-y-1 shadow-md) 会展开成 hover:-translate-y-1 hover:shadow-md。',
-    focus: '适合多个状态样式共享同一个 variant 的时候。',
-    className: 'hover:(-translate-y-1 shadow-md) focus-visible:(outline-none ring-2 ring-brand-500)',
-    config: 'transformerVariantGroup()',
-  },
-  {
-    level: '进阶',
-    title: '6. Shortcuts：沉淀项目常用组合',
-    summary: '把 demo-panel、demo-title、action-btn 这种重复组合放到 uno.config.ts。',
-    focus: '组件边界清晰时用 shortcuts，别把所有样式都塞进去。',
-    className: 'demo-panel demo-title action-btn',
-    config: 'shortcuts: { "demo-panel": "border rounded-2 bg-white p-5" }',
-  },
-  {
-    level: '高级',
-    title: '7. Theme：建立设计令牌',
-    summary: 'brand、ink 等颜色来自 theme.colors，页面里像 bg-brand-600 一样使用。',
-    focus: '把稳定的品牌色、字体、断点、动画收进 theme。',
-    className: 'bg-brand-600 text-ink border-brand-100',
-    config: 'theme.colors.brand',
-  },
-  {
-    level: '高级',
-    title: '8. Rules：用正则生成项目专属工具类',
-    summary: 'grid-auto-fit-260 和 text-shadow-* 都来自 uno.config.ts 里的 rules。',
-    focus: '当工具类模式能抽象成规则时，rules 比写一堆 CSS 更可维护。',
-    className: 'grid-auto-fit-260 text-shadow-0_8px_24px_rgba(8,145,178,.25)',
-    config: 'rules: [/^grid-auto-fit-(\\d+)$/, ...]',
-  },
-  {
-    level: '高级',
-    title: '9. Safelist：解决动态 class 不可扫描的问题',
-    summary: '如果 class 是运行时拼出来的，UnoCSS 可能扫描不到，需要 safelist 或改成完整字符串映射。',
-    focus: '优先使用对象映射；确实运行时生成时再 safelist。',
-    className: 'bg-${color}-500 -> safelist: ["bg-emerald-500", "bg-amber-500"]',
-    config: 'safelist: ["bg-emerald-500", "bg-amber-500", "bg-rose-500"]',
+    title: '颜色',
+    description: '文字色、背景色、边框色、透明度和渐变。',
+    classes: ['text-red-500', 'bg-orange-500', 'border-sky-500', 'bg-orange-500/75', 'from-purple-500'],
   },
 ]
-
-const filteredLessons = computed(() => {
-  if (activeLevel.value === '全部') return lessons
-  return lessons.filter((lesson) => lesson.level === activeLevel.value)
-})
-
-const levelCounts = computed(() => {
-  return {
-    入门: lessons.filter((lesson) => lesson.level === '入门').length,
-    进阶: lessons.filter((lesson) => lesson.level === '进阶').length,
-    高级: lessons.filter((lesson) => lesson.level === '高级').length,
-  }
-})
-
-const toneClass = computed(() => {
-  return {
-    emerald: 'bg-emerald-500',
-    amber: 'bg-amber-500',
-    rose: 'bg-rose-500',
-  }[selectedTone.value]
-})
-
-const playgroundClass = computed(() => {
-  return [
-    'min-h-180px border border-slate-200 bg-white text-slate-900 transition duration-200',
-    selectedRadius.value,
-    selectedShadow.value,
-    `p-${padding.value}`,
-  ].join(' ')
-})
-
-const generatedClassText = computed(() => {
-  return `${selectedRadius.value} ${selectedShadow.value} p-${padding.value} ${toneClass.value}`
-})
 </script>
 
 <template>
-  <main class="min-h-screen bg-slate-50 text-slate-900">
-    <header class="border-b border-slate-200 bg-white">
+  <main class="bg-slate-50">
+    <section class="border-b border-slate-200 bg-white">
       <div class="mx-auto max-w-1180px px-5 py-8 sm:px-8 lg:py-10">
-        <div class="grid gap-7 lg:grid-cols-[1fr_360px] lg:items-end">
-          <div>
-            <p class="mb-3 text-sm font-800 uppercase tracking-wide text-brand-700">
-              Vue 3 + UnoCSS Learning Lab
-            </p>
-            <h1 class="m-0 max-w-820px text-8 font-900 leading-tight text-ink sm:text-11">
-              从工具类入门，到配置、规则、动态类和工程化用法
-            </h1>
-            <p class="mt-5 max-w-760px text-base leading-8 text-slate-600">
-              这个 demo 不只展示页面效果，还把每个阶段对应的 class 和配置点放在界面里。
-              重点文件是 <span class="prose-code">src/App.vue</span>、
-              <span class="prose-code">src/styles/main.css</span> 和
-              <span class="prose-code">uno.config.ts</span>。
-            </p>
-          </div>
-
-          <div class="rounded-2 border border-slate-200 bg-slate-50 p-4">
-            <p class="m-0 text-sm font-800 text-slate-900">
-              学习覆盖
-            </p>
-            <div class="mt-4 grid grid-cols-3 gap-3">
-              <div class="rounded-2 bg-white p-3 text-center shadow-sm">
-                <strong class="block text-7 text-brand-700">{{ levelCounts.入门 }}</strong>
-                <span class="text-xs font-700 text-slate-500">入门</span>
-              </div>
-              <div class="rounded-2 bg-white p-3 text-center shadow-sm">
-                <strong class="block text-7 text-brand-700">{{ levelCounts.进阶 }}</strong>
-                <span class="text-xs font-700 text-slate-500">进阶</span>
-              </div>
-              <div class="rounded-2 bg-white p-3 text-center shadow-sm">
-                <strong class="block text-7 text-brand-700">{{ levelCounts.高级 }}</strong>
-                <span class="text-xs font-700 text-slate-500">高级</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <section class="mx-auto max-w-1180px px-5 py-8 sm:px-8">
-      <div class="flex flex-wrap gap-3">
-        <button
-          v-for="level in filterOptions"
-          :key="level"
-          type="button"
-          class="rounded-2 border px-4 py-2 text-sm font-800 transition hover:(border-brand-600 text-brand-700)"
-          :class="activeLevel === level ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-600'"
-          @click="activeLevel = level"
-        >
-          {{ level }}
-        </button>
-      </div>
-
-      <div class="mt-5 grid grid-auto-fit-320 gap-5">
-        <article
-          v-for="lesson in filteredLessons"
-          :key="lesson.title"
-          class="demo-panel transition hover:(-translate-y-1 shadow-md)"
-        >
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <span class="rounded-1 bg-brand-50 px-2 py-1 text-xs font-800 text-brand-700">
-                {{ lesson.level }}
-              </span>
-              <h2 class="mt-4 demo-title">
-                {{ lesson.title }}
-              </h2>
-            </div>
-          </div>
-          <p class="demo-note mt-3">
-            {{ lesson.summary }}
-          </p>
-          <p class="mt-3 text-sm font-700 text-slate-800">
-            {{ lesson.focus }}
-          </p>
-          <code class="code-block mt-4">
-            {{ lesson.className }}
-          </code>
-          <code v-if="lesson.config" class="code-block mt-3 bg-cyan-50 text-cyan-900">
-            {{ lesson.config }}
-          </code>
-        </article>
-      </div>
-    </section>
-
-    <section class="mx-auto max-w-1180px px-5 pb-8 sm:px-8">
-      <div class="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-        <article class="demo-panel">
-          <h2 class="demo-title">
-            可交互练习：从状态生成完整 class
-          </h2>
-          <p class="demo-note mt-3">
-            注意这里没有写 <span class="prose-code">bg-${color}-500</span> 这种不可扫描的拼接，
-            而是用完整字符串映射到 class，并在 safelist 中兜底。
-          </p>
-
-          <div class="mt-5 grid gap-5 md:grid-cols-[260px_1fr]">
-            <div class="grid gap-4">
-              <label class="control-label" for="padding">padding：p-{{ padding }}</label>
-              <input
-                id="padding"
-                v-model.number="padding"
-                class="accent-brand-600"
-                type="range"
-                min="2"
-                max="10"
-              >
-
-              <div>
-                <p class="control-label">圆角</p>
-                <div class="mt-2 flex flex-wrap gap-2">
-                  <button
-                    v-for="radius in radiusOptions"
-                    :key="radius"
-                    type="button"
-                    class="choice-btn"
-                    :class="selectedRadius === radius ? 'choice-btn-active' : ''"
-                    @click="selectedRadius = radius"
-                  >
-                    {{ radius }}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <p class="control-label">阴影</p>
-                <div class="mt-2 flex flex-wrap gap-2">
-                  <button
-                    v-for="shadow in shadowOptions"
-                    :key="shadow"
-                    type="button"
-                    class="choice-btn"
-                    :class="selectedShadow === shadow ? 'choice-btn-active' : ''"
-                    @click="selectedShadow = shadow"
-                  >
-                    {{ shadow }}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div :class="playgroundClass">
-              <div class="flex items-center gap-4">
-                <div class="h-14 w-14 rounded-full shadow-sm transition" :class="toneClass" />
-                <div>
-                  <p class="m-0 text-lg font-900 text-slate-900">
-                    实时预览区域
-                  </p>
-                  <p class="m-0 mt-1 text-sm leading-6 text-slate-600">
-                    修改控件后，下面的 class 会同步变化。
-                  </p>
-                </div>
-              </div>
-
-              <div class="mt-5 flex flex-wrap gap-2">
-                <button
-                  v-for="tone in toneOptions"
-                  :key="tone"
-                  type="button"
-                  class="choice-btn"
-                  :class="selectedTone === tone ? 'choice-btn-active' : ''"
-                  @click="selectedTone = tone"
-                >
-                  {{ tone }}
-                </button>
-              </div>
-
-              <code class="code-block mt-5">
-                {{ generatedClassText }}
-              </code>
-            </div>
-          </div>
-        </article>
-
-        <aside class="demo-panel">
-          <h2 class="demo-title text-shadow-0_8px_24px_rgba(8,145,178,.25)">
-            高级心智模型
-          </h2>
-          <div class="mt-4 grid gap-4">
-            <div class="lesson-note">
-              <strong>扫描</strong>
-              <span>UnoCSS 扫描源码中的完整 class 字符串，按需生成 CSS。</span>
-            </div>
-            <div class="lesson-note">
-              <strong>配置</strong>
-              <span>preset 提供能力，theme 管设计令牌，shortcuts 管重复组合，rules 管自定义生成逻辑。</span>
-            </div>
-            <div class="lesson-note">
-              <strong>工程化</strong>
-              <span>动态样式优先写成映射；跨项目稳定样式沉淀到 config；临时精确值保留在模板里。</span>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section class="mx-auto max-w-1180px px-5 pb-12 sm:px-8">
-      <div class="demo-panel">
-        <h2 class="demo-title">
-          Attributify 真实写法
-        </h2>
-        <p class="demo-note mt-3">
-          下面这个区域使用了 <span class="prose-code">flex</span>、<span class="prose-code">text</span>、
-          <span class="prose-code">border</span> 这类属性化写法。打开模板能直接看到差异。
+        <p class="mb-3 text-sm font-800 uppercase tracking-wide text-brand-700">
+          UnoCSS Basics
+        </p>
+        <h1 class="m-0 max-w-820px text-8 font-900 leading-tight text-ink sm:text-11">
+          基础样式速查：宽高、边距、边框、文本、颜色
+        </h1>
+        <p class="mt-5 max-w-780px text-base leading-8 text-slate-600">
+          这个页面参考 <span class="prose-code">md/Unocss1.md</span> 重新整理，
+          用可视化小例子展示 UnoCSS 最常用的基础工具类。你可以打开源码对照每个 class 的效果。
         </p>
 
-        <div
-          class="mt-5"
-          flex="~ wrap gap-3"
-          text="sm slate-700"
-        >
-          <span border="1 slate-200" rounded="2" bg="white" p="x-3 y-2">
-            flex="~ wrap gap-3"
-          </span>
-          <span border="1 slate-200" rounded="2" bg="white" p="x-3 y-2">
-            text="sm slate-700"
-          </span>
-          <span border="1 slate-200" rounded="2" bg="white" p="x-3 y-2">
-            border="1 slate-200"
-          </span>
+        <div class="mt-6 grid grid-auto-fit-220 gap-4">
+          <article
+            v-for="topic in topics"
+            :key="topic.title"
+            class="rounded-2 border border-slate-200 bg-slate-50 p-4"
+          >
+            <h2 class="m-0 text-base font-900 text-slate-900">
+              {{ topic.title }}
+            </h2>
+            <p class="mt-2 text-sm leading-6 text-slate-600">
+              {{ topic.description }}
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span
+                v-for="className in topic.classes"
+                :key="className"
+                class="rounded-1 bg-white px-2 py-1 text-xs font-700 text-slate-600 shadow-sm"
+              >
+                {{ className }}
+              </span>
+            </div>
+          </article>
         </div>
       </div>
+    </section>
+
+    <section class="mx-auto grid max-w-1180px gap-6 px-5 py-8 sm:px-8">
+      <article class="demo-panel">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="m-0 text-sm font-800 text-brand-700">
+              01
+            </p>
+            <h2 class="demo-title mt-1">
+              宽高
+            </h2>
+          </div>
+          <code class="prose-code">w-* / h-* / size-* / min-* / max-*</code>
+        </div>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-2">
+          <section class="example-box">
+            <h3 class="example-title">
+              预定义尺寸
+            </h3>
+            <div class="mt-4 flex flex-wrap items-end gap-4">
+              <div class="w-20 h-20 rounded-2 bg-blue-500 text-center text-xs font-800 leading-20 text-white">
+                w-20
+              </div>
+              <div class="w-24 h-12 rounded-2 bg-blue-400 text-center text-xs font-800 leading-12 text-white">
+                w-24
+              </div>
+              <div class="size-16 rounded-2 bg-cyan-500 text-center text-xs font-800 leading-16 text-white">
+                size
+              </div>
+            </div>
+            <code class="code-block mt-4">&lt;div class="w-20 h-20 bg-blue-500"&gt;&lt;/div&gt;</code>
+          </section>
+
+          <section class="example-box">
+            <h3 class="example-title">
+              任意值和百分比
+            </h3>
+            <div class="mt-4 grid gap-3">
+              <div class="w-[80px] h-10 rounded-2 bg-blue-500 px-3 text-xs font-800 leading-10 text-white">
+                80px
+              </div>
+              <div class="w-1/2 h-10 rounded-2 bg-blue-300 px-3 text-xs font-800 leading-10 text-slate-900">
+                w-1/2
+              </div>
+              <div class="w-full h-10 rounded-2 bg-blue-100 px-3 text-xs font-800 leading-10 text-slate-700">
+                w-full
+              </div>
+            </div>
+            <code class="code-block mt-4">&lt;div class="w-[80px] h-10"&gt;&lt;/div&gt;</code>
+          </section>
+
+          <section class="example-box lg:col-span-2">
+            <h3 class="example-title">
+              最小 / 最大宽高
+            </h3>
+            <div class="mt-4 min-w-20 max-w-[260px] min-h-10 max-h-20 overflow-hidden rounded-2 bg-green-200 p-4 text-sm text-green-950">
+              min-w-20 max-w-[260px] min-h-10 max-h-20
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <article class="demo-panel">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="m-0 text-sm font-800 text-brand-700">
+              02
+            </p>
+            <h2 class="demo-title mt-1">
+              边距
+            </h2>
+          </div>
+          <code class="prose-code">m-* / p-* / mx-auto / space-* / gap-*</code>
+        </div>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-2">
+          <section class="example-box">
+            <h3 class="example-title">
+              margin 和 mx-auto
+            </h3>
+            <div class="mt-4 rounded-2 bg-slate-100 p-4">
+              <div class="mx-auto w-[220px] rounded-2 bg-sky-300 p-3 text-center text-sm font-800 text-sky-950">
+                mx-auto 水平居中
+              </div>
+            </div>
+            <code class="code-block mt-4">&lt;main class="w-[220px] mx-auto"&gt;&lt;/main&gt;</code>
+          </section>
+
+          <section class="example-box">
+            <h3 class="example-title">
+              padding
+            </h3>
+            <div class="mt-4 grid gap-3">
+              <p class="m-0 py-5 px-10 rounded-2 bg-yellow-300 text-sm font-800 text-yellow-950">
+                py-5 px-10
+              </p>
+              <p class="m-0 p-4 rounded-2 bg-yellow-400 text-sm font-800 text-yellow-950">
+                p-4
+              </p>
+            </div>
+          </section>
+
+          <section class="example-box">
+            <h3 class="example-title">
+              space 子元素间距
+            </h3>
+            <div class="mt-4 space-y-4">
+              <div class="rounded-2 bg-emerald-300 p-3 text-sm font-800 text-emerald-950">01</div>
+              <div class="rounded-2 bg-emerald-400 p-3 text-sm font-800 text-emerald-950">02</div>
+            </div>
+            <code class="code-block mt-4">&lt;div class="space-y-4"&gt;...&lt;/div&gt;</code>
+          </section>
+
+          <section class="example-box">
+            <h3 class="example-title">
+              gap 更适合 flex/grid
+            </h3>
+            <div class="mt-4 flex flex-wrap gap-4">
+              <div class="rounded-2 bg-slate-400 p-3 text-sm font-800 text-white">01</div>
+              <div class="rounded-2 bg-slate-500 p-3 text-sm font-800 text-white">02</div>
+              <div class="rounded-2 bg-slate-600 p-3 text-sm font-800 text-white">03</div>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <article class="demo-panel">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="m-0 text-sm font-800 text-brand-700">
+              03
+            </p>
+            <h2 class="demo-title mt-1">
+              边框
+            </h2>
+          </div>
+          <code class="prose-code">border / border-* / rounded-*</code>
+        </div>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-3">
+          <section class="example-box">
+            <h3 class="example-title">
+              线宽 + 颜色
+            </h3>
+            <div class="mt-4 flex gap-4">
+              <div class="size-12 border border-sky-500 rounded-2"></div>
+              <div class="size-12 border-2 border-sky-500 rounded-2"></div>
+              <div class="size-12 border-4 border-sky-500 rounded-2"></div>
+            </div>
+          </section>
+
+          <section class="example-box">
+            <h3 class="example-title">
+              线类型
+            </h3>
+            <div class="mt-4 grid gap-3 text-sm font-800 text-red-700">
+              <div class="border border-solid border-red-500 rounded-2 p-2">solid</div>
+              <div class="border border-dashed border-red-500 rounded-2 p-2">dashed</div>
+              <div class="border border-dotted border-red-500 rounded-2 p-2">dotted</div>
+            </div>
+          </section>
+
+          <section class="example-box">
+            <h3 class="example-title">
+              圆角
+            </h3>
+            <div class="mt-4 grid gap-3 text-sm font-800 text-slate-700">
+              <div class="rounded bg-gray-200 p-3">rounded</div>
+              <div class="rounded-lg bg-gray-200 p-3">rounded-lg</div>
+              <div class="rounded-full bg-gray-200 p-3 text-center">rounded-full</div>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <article class="demo-panel">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="m-0 text-sm font-800 text-brand-700">
+              04
+            </p>
+            <h2 class="demo-title mt-1">
+              文本
+            </h2>
+          </div>
+          <code class="prose-code">text-* / font-* / leading-* / truncate</code>
+        </div>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-2">
+          <section class="example-box">
+            <h3 class="example-title">
+              字号
+            </h3>
+            <div class="mt-4 grid gap-2">
+              <p class="m-0 text-sm">text-sm 小字体</p>
+              <p class="m-0 text-base">text-base 默认 16px</p>
+              <p class="m-0 text-lg">text-lg 大字体</p>
+              <p class="m-0 text-xl">text-xl 超大字体</p>
+              <p class="m-0 text-[20px]">text-[20px] 任意字体</p>
+            </div>
+          </section>
+
+          <section class="example-box">
+            <h3 class="example-title">
+              对齐、字重和斜体
+            </h3>
+            <div class="mt-4 grid gap-2">
+              <p class="m-0 text-left">text-left 左对齐</p>
+              <p class="m-0 text-center">text-center 居中</p>
+              <p class="m-0 text-right">text-right 右对齐</p>
+              <p class="m-0 italic">italic 斜体</p>
+              <p class="m-0 font-bold">font-bold 700</p>
+              <p class="m-0 font-black">font-black 900</p>
+            </div>
+          </section>
+
+          <section class="example-box lg:col-span-2">
+            <h3 class="example-title">
+              行高和省略
+            </h3>
+            <p class="mt-4 max-w-720px text-sm leading-6 text-slate-600">
+              leading-6 用来控制多行文本的阅读节奏。后台页面、卡片说明、表格辅助文字里都很常见。
+            </p>
+            <p class="mt-3 w-72 truncate rounded-2 bg-slate-100 p-3 text-sm text-slate-700">
+              truncate 会把很长很长很长很长的单行文字省略掉
+            </p>
+          </section>
+        </div>
+      </article>
+
+      <article class="demo-panel">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="m-0 text-sm font-800 text-brand-700">
+              05
+            </p>
+            <h2 class="demo-title mt-1">
+              颜色
+            </h2>
+          </div>
+          <code class="prose-code">text-* / bg-* / border-* / gradient</code>
+        </div>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-2">
+          <section class="example-box">
+            <h3 class="example-title">
+              文本、背景、边框和透明度
+            </h3>
+            <div class="mt-4 grid gap-3">
+              <p class="m-0 text-red-500 font-800">text-red-500 文字颜色</p>
+              <p class="m-0 border-2 border-sky-500 rounded-2 p-3 text-slate-700">border-sky-500 边框颜色</p>
+              <p class="m-0 rounded-2 bg-orange-500 p-3 font-800 text-white">bg-orange-500 背景色</p>
+              <p class="m-0 rounded-2 bg-orange-500/75 p-3 font-800 text-white">bg-orange-500/75 透明度</p>
+            </div>
+          </section>
+
+          <section class="example-box">
+            <h3 class="example-title">
+              渐变
+            </h3>
+            <div class="mt-4 grid gap-3">
+              <div class="rounded-2 bg-gradient-to-r from-purple-500 to-pink-500 p-4 text-sm font-900 text-white">
+                bg-gradient-to-r from-purple-500 to-pink-500
+              </div>
+              <div class="rounded-2 bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-500 p-4 text-sm font-900 text-white">
+                from-sky-500 via-cyan-400 to-emerald-500
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <article class="rounded-2 border border-brand-100 bg-brand-50 p-5">
+        <h2 class="m-0 text-lg font-900 text-brand-700">
+          总结
+        </h2>
+        <p class="mt-3 text-sm leading-6 text-slate-700">
+          这一页对应 <span class="prose-code">md/Unocss1.md</span> 的基础内容。
+          先熟悉这些工具类，再继续学习 shortcuts、theme、rules、variants，就能逐步进入 UnoCSS 的进阶用法。
+        </p>
+      </article>
     </section>
   </main>
 </template>
