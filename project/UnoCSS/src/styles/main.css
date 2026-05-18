@@ -46,3 +46,11 @@ body {
 .lesson-note strong {
   @apply text-slate-900;
 }
+
+.nav-link {
+  @apply rounded-2 px-3 py-2 text-sm font-800 text-slate-600 transition hover:bg-slate-100 hover:text-brand-700;
+}
+
+.nav-link.router-link-active {
+  @apply bg-brand-50 text-brand-700;
+}

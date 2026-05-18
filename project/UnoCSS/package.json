@@ -14,6 +14,7 @@
     "unocss": "latest",
     "vite": "latest",
     "vue": "latest",
+    "vue-router": "^5.0.7",
     "vue-tsc": "latest"
   },
   "devDependencies": {
